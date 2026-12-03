@@ -2,51 +2,187 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sansh Stock Exchange India | B2B Dead Stock Market</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SANSH EX | India's B2B Stock Exchange</title>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #0f172a; color: white; padding: 20px; text-align: center; }
-        header h1 { margin: 0; font-size: 24px; color: #38bdf8; }
-        header p { margin: 5px 0 0; font-size: 14px; color: #cbd5e1; }
-        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
-        .btn-post { display: block; width: 100%; background: #16a34a; color: white; text-align: center; padding: 14px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; margin-bottom: 20px; }
-        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        .badge { background: #fef08a; color: #854d0e; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-        .card h3 { margin: 10px 0 5px; font-size: 18px; }
-        .price { color: #16a34a; font-weight: bold; font-size: 16px; }
-        .whatsapp-btn { display: inline-block; background: #25D366; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-top: 10px; font-size: 14px; }
+        :root {
+            --bg: #090d16;
+            --card: #111827;
+            --border: #1f2937;
+            --accent: #00e5ff;
+            --green: #10b981;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+        
+        /* App Top Bar */
+        .app-header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(9, 13, 22, 0.9); backdrop-filter: blur(12px);
+            padding: 15px 20px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+        .logo span { color: var(--accent); }
+        .live-badge { background: rgba(16, 185, 129, 0.15); color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+
+        /* Hero Banner */
+        .hero-box {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            border: 1px solid #312e81; border-radius: 16px; padding: 18px; margin-bottom: 18px;
+        }
+        .hero-box h2 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+        .hero-box p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+        /* Search & Filter */
+        .search-bar {
+            width: 100%; background: var(--card); border: 1px solid var(--border);
+            color: white; padding: 12px 15px; border-radius: 12px; font-size: 14px; margin-bottom: 12px; outline: none;
+        }
+        .search-bar:focus { border-color: var(--accent); }
+
+        .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+        .filter-btn {
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+            padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+        }
+        .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* Stock Cards */
+        .stock-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px; margin-bottom: 14px; transition: 0.2s;
+        }
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .city-tag { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(0, 229, 255, 0.1); padding: 4px 10px; border-radius: 6px; }
+        .discount-tag { font-size: 11px; font-weight: 700; color: #f59e0b; background: rgba(245, 158, 11, 0.12); padding: 4px 8px; border-radius: 6px; }
+        .stock-title { font-size: 16px; font-weight: 700; margin: 6px 0; color: #fff; }
+        .stock-desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.4; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
+        .price-val { font-size: 16px; font-weight: 800; color: var(--green); }
+        .deal-btn {
+            background: var(--green); color: #000; text-decoration: none; font-weight: 700;
+            padding: 9px 16px; border-radius: 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;
+        }
+
+        /* Floating Add Button */
+        .fab {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--accent); color: #000; border: none; padding: 14px 26px;
+            border-radius: 30px; font-weight: 800; font-size: 14px; box-shadow: 0 8px 25px rgba(0, 229, 255, 0.4);
+            cursor: pointer; z-index: 200;
+        }
+
+        /* Modal Form */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 300; align-items: center; justify-content: center; padding: 15px;
+        }
+        .modal-content {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 20px; width: 100%; max-width: 450px;
+        }
+        .modal-content h3 { margin: 0 0 15px; color: var(--accent); }
+        .input-field {
+            width: 100%; background: var(--bg); border: 1px solid var(--border); color: white;
+            padding: 11px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%; background: var(--accent); color: #000; border: none; padding: 12px;
+            border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer;
+        }
     </style>
 </head>
 <body>
 
-<header>
-    <h1>Sansh Stock Exchange India</h1>
-    <p>पूरे भारत के व्यापारियों का फंसा हुआ माल (Dead Stock) निकालने का डायरेक्ट प्लेटफॉर्म</p>
-</header>
+<div class="app-header">
+    <div class="logo">SANSH<span>EX</span></div>
+    <div class="live-badge">● LIVE B2B MARKET</div>
+</div>
 
 <div class="container">
-    <!-- नया माल डालने का बटन -->
-    <a href="https://wa.meुझे%20अपना%20Dead%20Stock%20लिस्ट%20करवाना%20है" class="btn-post">+ अपना फंसा हुआ माल (Stock) यहाँ लिस्ट करें (Free)</a>
-
-    <!-- सैंपल लिस्टिंग 1 -->
-    <div class="card">
-        <span class="badge">भीलवाड़ा (राजस्थान) • कपड़ा/टेक्सटाइल</span>
-        <h3>पॉलिएस्टर सूटिंग फैब्रिक लॉट (500 मीटर)</h3>
-        <p>स्टॉक क्लियरेंस लॉट, बिल्कुल फ्रेश माल, तुरंत डिलीवरी के लिए उपलब्ध।</p>
-        <div class="price">अनुमानित रेट: ₹85 / मीटर (बाज़ार भाव से 30% कम)</div>
-        <a href="https://wa.meुझे%20पॉलिएस्टर%20सूटिंग%20लॉट%20में%20दिलचस्पी%20है" class="whatsapp-btn">सीधे व्यापारी से WhatsApp पर बात करें</a>
+    <div class="hero-box">
+        <h2>फंसा हुआ माल (Dead Stock) तुरंत कैश करें</h2>
+        <p>बिना किसी ब्रोकर के सीधे पूरे भारत के होलसेल व्यापारियों से जुड़ें और स्टॉक क्लियर करें।</p>
     </div>
 
-    <!-- सैंपल लिस्टिंग 2 -->
-    <div class="card">
-        <span class="badge">सूरत (गुजरात) • गारमेंट्स</span>
-        <h3>कॉटन शर्टिंग और प्रिंटेड फैब्रिक बंडल</h3>
-        <p>होलसेल लॉट क्लियरेंस, कम से कम 100 मीटर का ऑर्डर।</p>
-        <div class="price">अनुमानित रेट: ₹110 / मीटर</div>
-        <a href="https://wa.meुझे%20कॉटन%20शर्टिंग%20लॉट%20के%20बारे%20में%20जानना%20है" class="whatsapp-btn">सीधे व्यापारी से WhatsApp पर बात करें</a>
+    <input type="text" id="searchInput" class="search-bar" placeholder="🔍 शहर या माल खोजें (जैसे: भीलवाड़ा, सूटिंग, कॉटन)..." onkeyup="filterStocks()">
+
+    <div class="filters">
+        <button class="filter-btn active" onclick="filterCategory('All', this)">सभी स्टॉक</button>
+        <button class="filter-btn" onclick="filterCategory('Textile', this)">कपड़ा / टेक्सटाइल</button>
+        <button class="filter-btn" onclick="filterCategory('Garments', this)">रेडीमेड गारमेंट्स</button>
+        <button class="filter-btn" onclick="filterCategory('Electronics', this)">इलेक्ट्रॉनिक्स</button>
+    </div>
+
+    <div id="stockList"></div>
+</div>
+
+<button class="fab" onclick="openModal()">+ अपना स्टॉक लिस्ट करें</button>
+
+<!-- Add Stock Modal -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h3>नया स्टॉक लिस्ट करें</h3>
+        <input type="text" id="itemTitle" class="input-field" placeholder="माल का नाम (उदा. 500m कॉटन फैब्रिक)">
+        <input type="text" id="itemCity" class="input-field" placeholder="आपका शहर (उदा. भीलवाड़ा, सूरत)">
+        <select id="itemCat" class="input-field">
+            <option value="Textile">कपड़ा / टेक्सटाइल</option>
+            <option value="Garments">रेडीमेड गारमेंट्स</option>
+            <option value="Electronics">इलेक्ट्रॉनिक्स</option>
+        </select>
+        <input type="text" id="itemPrice" class="input-field" placeholder="रेट (उदा. ₹85 / मीटर)">
+        <input type="text" id="itemDesc" class="input-field" placeholder="माल की जानकारी और मात्रा">
+        <input type="number" id="itemPhone" class="input-field" placeholder="आपका WhatsApp नंबर (91 के साथ, उदा. 919876543210)">
+        <button class="submit-btn" onclick="addStock()">अभी लाइव करें</button>
+        <button onclick="closeModal()" style="width:100%; background:transparent; color:#94a3b8; border:none; margin-top:10px; cursor:pointer;">बंद करें</button>
     </div>
 </div>
 
-</body>
-</html>
+<script>
+    let stocks = JSON.parse(localStorage.getItem('sansh_stocks')) || [
+        { title: "पॉलिएस्टर सूटिंग प्रीमियम लॉट (800 मीटर)", city: "भीलवाड़ा, राजस्थान", cat: "Textile", price: "₹82 / मीटर", desc: "बिल्कुल फ्रेश मिल पैकिंग स्टॉक, तुरंत डिस्पैच के लिए उपलब्ध।", phone: "919999999999" },
+        { title: "मेन्स कॉटन शर्ट बंडल (200 पीस)", city: "सूरत, गुजरात", cat: "Garments", price: "₹165 / पीस", desc: "ब्रांडेड सरप्लस लॉट, साइज M, L, XL मिक्स।", phone: "919999999999" },
+        { title: "LED बल्ब और मोबाइल चार्जर स्टॉक", city: "दिल्ली", cat: "Electronics", price: "₹38 / पीस", desc: "होलसेल क्लियरेंस स्टॉक, 1 साल गारंटी के साथ।", phone: "919999999999" }
+    ];
+
+    function renderStocks(data) {
+        const list = document.getElementById('stockList');
+        list.innerHTML = '';
+        data.forEach(item => {
+            list.innerHTML += `
+                <div class="stock-card">
+                    <div class="card-top">
+                        <span class="city-tag">📍 ${item.city}</span>
+                        <span class="discount-tag">⚡ क्लियरेंस डील</span>
+                    </div>
+                    <div class="stock-title">${item.title}</div>
+                    <p class="stock-desc">${item.desc}</p>
+                    <div class="price-row">
+                        <div class="price-val">${item.price}</div>
+                        <a href="https://wa.me{item.phone}?text=नमस्ते, मुझे SANSH EX पर लिस्ट किए गए '${item.title}' में दिलचस्पी है।" target="_blank" class="deal-btn">WhatsApp डील ➔</a>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function openModal() { document.getElementById('addModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+
+    function addStock() {
+        const title = document.getElementById('itemTitle').value;
+        const city = document.getElementById('itemCity').value;
+        const cat = document.getElementById('itemCat').value;
+        const price = document.getElementById('itemPrice').value;
+        const desc = document.getElementById('itemDesc').value;
+        const phone = document.getElementById('itemPhone').value;
+
+        if(!title || !city || !price || !phone) { alert("कृपया सभी ज़रूरी जानकारी भरें!"); return; }
+
+    
